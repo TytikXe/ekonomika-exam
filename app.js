@@ -246,6 +246,23 @@ function renderQuestion() {
     }
     
     const q = state.quiz[state.currentQuestion];
+    
+    // Создаём пары (опция, исходный индекс)
+    const optionsWithIndex = q.options.map((opt, i) => ({ opt, originalIdx: i }));
+    
+    // Перемешиваем их
+    const shuffledOptions = shuffle(optionsWithIndex);
+    
+    // Находим новый индекс правильного ответа в перемешанном массиве
+    const newCorrectIdx = shuffledOptions.findIndex(item => item.originalIdx === q.correct);
+    
+    // Сохраняем перемешанные опции и новый индекс правильного ответа
+    const shuffledQuestion = {
+        ...q,
+        shuffledOptions: shuffledOptions,
+        newCorrectIdx: newCorrectIdx
+    };
+    
     const pct = ((state.currentQuestion + 1) / state.quiz.length) * 100;
     document.getElementById('quizFill').style.width = pct + '%';
     document.getElementById('quizCounter').textContent = `${state.currentQuestion + 1} / ${state.quiz.length}`;
@@ -257,11 +274,11 @@ function renderQuestion() {
     `;
     
     const opts = document.getElementById('opts');
-    q.options.forEach((opt, i) => {
+    shuffledOptions.forEach((item, i) => {
         const btn = document.createElement('button');
         btn.className = 'q-opt';
-        btn.textContent = opt;
-        btn.onclick = () => selectAns(i, q);
+        btn.textContent = item.opt;
+        btn.onclick = () => selectAns(i, shuffledQuestion);
         opts.appendChild(btn);
     });
 }
@@ -275,15 +292,21 @@ function selectAns(idx, q) {
     });
     
     setTimeout(() => {
-        const isCorrect = idx === q.correct;
+        const isCorrect = idx === q.newCorrectIdx;
         state.answers.push({ q, ans: idx, correct: isCorrect });
         if (!isCorrect) {
-            state.incorrect.push({ q, userAns: idx, correctAns: q.correct });
+            // Сохраняем оба индекса: новый (в перемешанном) и оригинальный
+            state.incorrect.push({ 
+                q, 
+                userAns: idx, 
+                correctAns: q.newCorrectIdx,
+                originalCorrectIdx: q.correct // Оригинальный индекс для отображения текста
+            });
         }
         
         document.querySelectorAll('.q-opt').forEach((o, i) => {
             o.disabled = true;
-            if (i === q.correct) o.classList.add('correct');
+            if (i === q.newCorrectIdx) o.classList.add('correct');
             else if (i === idx && !isCorrect) o.classList.add('wrong');
         });
         
@@ -320,10 +343,16 @@ function finishQuiz() {
         state.incorrect.forEach(e => {
             const div = document.createElement('div');
             div.className = 'res-err-item';
+            
+            // Получаем текст твоего ответа из перемешанного массива
+            const userAnswerText = e.q.shuffledOptions[e.userAns].opt;
+            // Получаем текст правильного ответа из оригинального индекса
+            const correctAnswerText = e.q.options[e.originalCorrectIdx];
+            
             div.innerHTML = `
                 <div class="res-err-q">${e.q.question.substring(0, 55)}...</div>
-                <div class="res-err-yours"><strong>Твой ответ:</strong> ${e.q.options[e.userAns]}</div>
-                <div class="res-err-right"><strong>Правильно:</strong> ${e.q.options[e.correctAns]}</div>
+                <div class="res-err-yours"><strong>Твой ответ:</strong> ${userAnswerText}</div>
+                <div class="res-err-right"><strong>Правильно:</strong> ${correctAnswerText}</div>
             `;
             list.appendChild(div);
         });
