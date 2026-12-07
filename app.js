@@ -1,0 +1,414 @@
+// ═══════════════════════════════════════════════════════════════════
+// ЭКЗАМЕН ПО ЭКОНОМИЧЕСКОЙ ТЕОРИИ — ИНТЕРАКТИВНЫЙ ТРЕНАЖЕР
+// ═══════════════════════════════════════════════════════════════════
+
+let state = {
+    screen: 'home',
+    selectedTopics: [],
+    currentQuestion: 0,
+    quiz: null,
+    answers: [],
+    incorrect: [],
+    fcIndex: 0,
+    fcFlipped: false,
+    attempts: []
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// ЭКРАНЫ
+// ═══════════════════════════════════════════════════════════════════
+
+function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    state.screen = id;
+    window.scrollTo(0, 0);
+}
+
+function goHome() { show('home'); }
+function goToTheory() { renderTopicsTheory(); show('theory'); }
+function goToQuizMode() { show('quizMode'); }
+function startClassicQuizSetup() { renderTopicsCheckboxes(); show('quizSetup'); }
+function startFlashcardMode() { state.fcIndex = 0; state.fcFlipped = false; renderFlashcard(); show('flashcards'); }
+function goToFlashcardsSelect() { startFlashcardMode(); }
+
+// ═══════════════════════════════════════════════════════════════════
+// ТЕОРИЯ
+// ═══════════════════════════════════════════════════════════════════
+
+function renderTopicsTheory() {
+    const grid = document.getElementById('topicsGrid');
+    grid.innerHTML = '';
+    topicsData.topics.forEach((t, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'topic-btn';
+        btn.innerHTML = `${t.icon} <span>${t.title}</span>`;
+        btn.onclick = () => showTheory(t.id);
+        grid.appendChild(btn);
+    });
+}
+
+function showTheory(id) {
+    const topic = topicsData.topics.find(t => t.id === id);
+    document.querySelectorAll('.topic-btn').forEach((b, i) => {
+        b.classList.toggle('active', topicsData.topics[i].id === id);
+    });
+    
+    const box = document.getElementById('theoryContent');
+    const body = document.getElementById('theoryBody');
+    body.innerHTML = '';
+    
+    topic.sections.forEach(section => {
+        const div = document.createElement('div');
+        div.className = 't-section';
+        
+        let html = `<h3>${section.title}</h3>`;
+        html += `<p>${section.content}</p>`;
+        
+        if (section.subsections && section.subsections.length) {
+            html += '<ul class="t-list">';
+            section.subsections.forEach(sub => {
+                html += `<li>• ${sub}</li>`;
+            });
+            html += '</ul>';
+        }
+        
+        // Графики для определенных тем
+        if (id === 6 && topic.sections.indexOf(section) === 2) {
+            html += renderGraphElasticity();
+        }
+        if (id === 8 && topic.sections.indexOf(section) === 1) {
+            html += renderGraphSupply();
+        }
+        if (id === 11 && topic.sections.indexOf(section) === 0) {
+            html += renderGraphPPV();
+        }
+        if (id === 12 && topic.sections.indexOf(section) === 2) {
+            html += renderGraphEquilibrium();
+        }
+        
+        div.innerHTML = html;
+        body.appendChild(div);
+    });
+    
+    box.classList.remove('hidden');
+}
+
+function renderGraphElasticity() {
+    return `
+    <div class="graph-wrap">
+        <svg viewBox="0 0 320 220">
+            <line x1="30" y1="180" x2="300" y2="180" stroke="#999" stroke-width="2"/>
+            <line x1="30" y1="30" x2="30" y2="180" stroke="#999" stroke-width="2"/>
+            <text x="285" y="200" font-size="11">Q</text>
+            <text x="12" y="20" font-size="11">P</text>
+            <path d="M 40 60 Q 150 150 290 170" stroke="#7c3aed" stroke-width="2.5" fill="none"/>
+            <text x="150" y="50" font-size="10" fill="#7c3aed" font-weight="bold">Эластичный |E|>1</text>
+            <path d="M 40 100 Q 60 160 90 170" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-dasharray="4,3"/>
+            <text x="10" y="130" font-size="9" fill="#ef4444" font-weight="bold">Неэласт. |E|&lt;1</text>
+        </svg>
+        <div class="graph-caption">Более пологая кривая → спрос более эластичен. Крутая → неэластичен.</div>
+    </div>
+    `;
+}
+
+function renderGraphSupply() {
+    return `
+    <div class="graph-wrap">
+        <svg viewBox="0 0 320 220">
+            <line x1="30" y1="180" x2="300" y2="180" stroke="#999" stroke-width="2"/>
+            <line x1="30" y1="30" x2="30" y2="180" stroke="#999" stroke-width="2"/>
+            <text x="285" y="200" font-size="11">Q</text>
+            <text x="12" y="20" font-size="11">P</text>
+            <line x1="60" y1="50" x2="60" y2="170" stroke="#ef4444" stroke-width="2.5"/>
+            <text x="40" y="110" font-size="9" fill="#ef4444" font-weight="bold">Мгновенный</text>
+            <line x1="80" y1="90" x2="200" y2="170" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,3"/>
+            <text x="120" y="120" font-size="9" fill="#f59e0b" font-weight="bold">Короткий</text>
+            <line x1="60" y1="140" x2="280" y2="175" stroke="#10b981" stroke-width="2.5"/>
+            <text x="150" y="160" font-size="9" fill="#10b981" font-weight="bold">Длительный</text>
+        </svg>
+        <div class="graph-caption">В длительном периоде производители лучше адаптируются → более пологая кривая.</div>
+    </div>
+    `;
+}
+
+function renderGraphPPV() {
+    return `
+    <div class="graph-wrap">
+        <svg viewBox="0 0 320 220">
+            <line x1="30" y1="180" x2="300" y2="180" stroke="#999" stroke-width="2"/>
+            <line x1="30" y1="30" x2="30" y2="180" stroke="#999" stroke-width="2"/>
+            <text x="280" y="200" font-size="11">Товар A</text>
+            <text x="8" y="22" font-size="11">Товар B</text>
+            <path d="M 40 70 Q 120 100 200 150 Q 260 170 290 175" stroke="#7c3aed" stroke-width="2.5" fill="none"/>
+            <circle cx="170" cy="130" r="3" fill="#7c3aed"/>
+            <text x="175" y="145" font-size="9" fill="#7c3aed" font-weight="bold">Эффективно</text>
+            <circle cx="130" cy="150" r="3" fill="#ef4444"/>
+            <text x="135" y="165" font-size="9" fill="#ef4444" font-weight="bold">Неэффективно</text>
+        </svg>
+        <div class="graph-caption">Выпуклая форма показывает возрастающую альтернативную стоимость.</div>
+    </div>
+    `;
+}
+
+function renderGraphEquilibrium() {
+    return `
+    <div class="graph-wrap">
+        <svg viewBox="0 0 320 220">
+            <line x1="30" y1="180" x2="300" y2="180" stroke="#999" stroke-width="2"/>
+            <line x1="30" y1="30" x2="30" y2="180" stroke="#999" stroke-width="2"/>
+            <text x="285" y="200" font-size="11">Q</text>
+            <text x="12" y="20" font-size="11">P</text>
+            <path d="M 40 60 Q 150 150 290 170" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+            <text x="210" y="50" font-size="10" fill="#ef4444">Спрос (D)</text>
+            <line x1="40" y1="140" x2="280" y2="60" stroke="#10b981" stroke-width="2.5"/>
+            <text x="210" y="100" font-size="10" fill="#10b981">Предложение (S)</text>
+            <circle cx="150" cy="115" r="4" fill="#7c3aed"/>
+            <text x="160" y="130" font-size="10" fill="#7c3aed" font-weight="bold">Равновесие</text>
+        </svg>
+        <div class="graph-caption">В точке пересечения D и S: Q_D = Q_S, цена и объём в равновесии.</div>
+    </div>
+    `;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// КЛАССИЧЕСКИЙ КВИЗ
+// ═══════════════════════════════════════════════════════════════════
+
+function renderTopicsCheckboxes() {
+    const container = document.getElementById('topicsChecks');
+    container.innerHTML = '';
+    topicsData.topics.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'tc-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = `tc-${t.id}`;
+        cb.checked = state.selectedTopics.includes(t.id);
+        cb.onchange = (e) => {
+            if (e.target.checked) {
+                if (!state.selectedTopics.includes(t.id)) state.selectedTopics.push(t.id);
+            } else {
+                state.selectedTopics = state.selectedTopics.filter(id => id !== t.id);
+            }
+            item.classList.toggle('checked', cb.checked);
+        };
+        const label = document.createElement('label');
+        label.htmlFor = `tc-${t.id}`;
+        label.textContent = `${t.icon} ${t.title}`;
+        item.appendChild(cb);
+        item.appendChild(label);
+        item.classList.toggle('checked', cb.checked);
+        container.appendChild(item);
+    });
+}
+
+function toggleAll() {
+    const cbs = document.querySelectorAll('#topicsChecks input[type="checkbox"]');
+    const allChecked = Array.from(cbs).every(cb => cb.checked);
+    cbs.forEach(cb => {
+        cb.checked = !allChecked;
+        cb.dispatchEvent(new Event('change'));
+    });
+}
+
+function launchQuiz() {
+    if (state.selectedTopics.length === 0) {
+        alert('Выбери хотя бы одну тему!');
+        return;
+    }
+    
+    const questions = [];
+    state.selectedTopics.forEach(id => {
+        if (quizQuestions[id]) {
+            questions.push(...quizQuestions[id]);
+        }
+    });
+    
+    if (questions.length === 0) {
+        alert('Для этих тем нет вопросов');
+        return;
+    }
+    
+    state.quiz = shuffle(questions);
+    state.currentQuestion = 0;
+    state.answers = [];
+    state.incorrect = [];
+    
+    renderQuestion();
+    show('classicQuiz');
+}
+
+function renderQuestion() {
+    if (state.currentQuestion >= state.quiz.length) {
+        finishQuiz();
+        return;
+    }
+    
+    const q = state.quiz[state.currentQuestion];
+    const pct = ((state.currentQuestion + 1) / state.quiz.length) * 100;
+    document.getElementById('quizFill').style.width = pct + '%';
+    document.getElementById('quizCounter').textContent = `${state.currentQuestion + 1} / ${state.quiz.length}`;
+    
+    const body = document.getElementById('quizBody');
+    body.innerHTML = `
+        <div class="q-text">${q.question}</div>
+        <div class="q-options" id="opts"></div>
+    `;
+    
+    const opts = document.getElementById('opts');
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-opt';
+        btn.textContent = opt;
+        btn.onclick = () => selectAns(i, q);
+        opts.appendChild(btn);
+    });
+}
+
+let selectedIdx = null;
+
+function selectAns(idx, q) {
+    selectedIdx = idx;
+    document.querySelectorAll('.q-opt').forEach((o, i) => {
+        o.classList.toggle('selected', i === idx);
+    });
+    
+    setTimeout(() => {
+        const isCorrect = idx === q.correct;
+        state.answers.push({ q, ans: idx, correct: isCorrect });
+        if (!isCorrect) {
+            state.incorrect.push({ q, userAns: idx, correctAns: q.correct });
+        }
+        
+        document.querySelectorAll('.q-opt').forEach((o, i) => {
+            o.disabled = true;
+            if (i === q.correct) o.classList.add('correct');
+            else if (i === idx && !isCorrect) o.classList.add('wrong');
+        });
+        
+        setTimeout(() => {
+            state.currentQuestion++;
+            selectedIdx = null;
+            renderQuestion();
+        }, 1200);
+    }, 300);
+}
+
+function confirmQuit() {
+    if (confirm('Завершить квиз без сохранения результатов?')) {
+        goToQuizMode();
+    }
+}
+
+function finishQuiz() {
+    const correct = state.answers.filter(a => a.correct).length;
+    const total = state.answers.length;
+    const pct = Math.round((correct / total) * 100);
+    
+    state.attempts.push({ correct, total, pct });
+    
+    document.getElementById('resCorrect').textContent = correct;
+    document.getElementById('resTotal').textContent = total;
+    document.getElementById('resPct').textContent = pct + '%';
+    document.getElementById('resultEmoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+    document.getElementById('resCircle').style.setProperty('--pct', (pct / 100 * 360) + 'deg');
+    
+    const list = document.getElementById('resIncorrectList');
+    list.innerHTML = '';
+    if (state.incorrect.length) {
+        state.incorrect.forEach(e => {
+            const div = document.createElement('div');
+            div.className = 'res-err-item';
+            div.innerHTML = `
+                <div class="res-err-q">${e.q.question.substring(0, 55)}...</div>
+                <div class="res-err-yours"><strong>Твой ответ:</strong> ${e.q.options[e.userAns]}</div>
+                <div class="res-err-right"><strong>Правильно:</strong> ${e.q.options[e.correctAns]}</div>
+            `;
+            list.appendChild(div);
+        });
+        document.getElementById('btnRetake').style.display = 'inline-flex';
+    } else {
+        list.innerHTML = '<div style="text-align:center;color:var(--green);font-weight:700;">✓ Все верно!</div>';
+        document.getElementById('btnRetake').style.display = 'none';
+    }
+    
+    updateStats();
+    show('quizResults');
+}
+
+function retakeIncorrect() {
+    if (state.incorrect.length === 0) return;
+    state.quiz = shuffle(state.incorrect.map(e => e.q));
+    state.currentQuestion = 0;
+    state.answers = [];
+    state.incorrect = [];
+    renderQuestion();
+    show('classicQuiz');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ФЛЕШКАРТЫ
+// ═══════════════════════════════════════════════════════════════════
+
+function renderFlashcard() {
+    const c = flashcards[state.fcIndex];
+    document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${flashcards.length}`;
+    document.getElementById('fcFront').textContent = c.concept;
+    document.getElementById('fcBack').textContent = c.definition;
+    
+    const fc = document.getElementById('fc');
+    fc.classList.remove('flipped');
+    state.fcFlipped = false;
+}
+
+function flipCard() {
+    state.fcFlipped = !state.fcFlipped;
+    document.getElementById('fc').classList.toggle('flipped');
+}
+
+function fcNext() {
+    state.fcIndex = (state.fcIndex + 1) % flashcards.length;
+    renderFlashcard();
+}
+
+function fcPrev() {
+    state.fcIndex = (state.fcIndex - 1 + flashcards.length) % flashcards.length;
+    renderFlashcard();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// СТАТИСТИКА
+// ═══════════════════════════════════════════════════════════════════
+
+function updateStats() {
+    document.getElementById('statQuizzes').textContent = state.attempts.length;
+    if (state.attempts.length) {
+        const best = Math.max(...state.attempts.map(a => a.pct));
+        document.getElementById('statBest').textContent = best + '%';
+    }
+    const known = Math.min(state.selectedTopics.length * 2, 50);
+    document.getElementById('statCards').textContent = known + ' / 50';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// УТИЛИТЫ
+// ═══════════════════════════════════════════════════════════════════
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ИНИЦИАЛИЗАЦИЯ
+// ═══════════════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', () => {
+    show('home');
+    updateStats();
+});

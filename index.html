@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экономическая теория — Экзамен БГУИР</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+
+        <!-- === ГЛАВНАЯ === -->
+        <section id="home" class="screen active">
+            <div class="container">
+                <div class="hero">
+                    <div class="hero-badge">БГУИР · Зимняя сессия</div>
+                    <h1>Экономическая теория</h1>
+                    <p class="subtitle">Теория, квиз и флешкарты для подготовки к экзамену</p>
+                </div>
+
+                <div class="home-cards">
+                    <div class="home-card" onclick="goToTheory()">
+                        <div class="home-card-icon">📚</div>
+                        <div class="home-card-title">Теория</div>
+                        <div class="home-card-desc">13 тем с объяснениями и графиками</div>
+                    </div>
+                    <div class="home-card home-card--accent" onclick="goToQuizMode()">
+                        <div class="home-card-icon">❓</div>
+                        <div class="home-card-title">Классический квиз</div>
+                        <div class="home-card-desc">Вопросы с вариантами ответов</div>
+                    </div>
+                    <div class="home-card" onclick="goToFlashcardsSelect()">
+                        <div class="home-card-icon">🃏</div>
+                        <div class="home-card-title">Флешкарты</div>
+                        <div class="home-card-desc">Концепция → Определение</div>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-pill">
+                        <span class="stat-label">Пройдено квизов</span>
+                        <span class="stat-val" id="statQuizzes">0</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Лучший результат</span>
+                        <span class="stat-val" id="statBest">—</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Флешкарт изучено</span>
+                        <span class="stat-val" id="statCards">0 / 50</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === ТЕОРИЯ === -->
+        <section id="theory" class="screen">
+            <div class="container">
+                <div class="page-header">
+                    <button class="btn-back" onclick="goHome()">← На главную</button>
+                    <h2>Теория</h2>
+                </div>
+
+                <div class="topics-grid" id="topicsGrid"></div>
+
+                <div id="theoryContent" class="theory-box hidden">
+                    <div id="theoryBody"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === ВЫБОР РЕЖИМА КВИЗА === -->
+        <section id="quizMode" class="screen">
+            <div class="container centered">
+                <button class="btn-back back-top" onclick="goHome()">← На главную</button>
+                <h2>Режим квиза</h2>
+                <p class="page-sub">Выбери формат проверки знаний</p>
+                <div class="mode-cards">
+                    <div class="mode-card" onclick="startClassicQuizSetup()">
+                        <div class="mode-icon">❓</div>
+                        <div class="mode-title">Классический квиз</div>
+                        <div class="mode-desc">Вопрос с 4 вариантами ответа. В конце — ошибки с правильными ответами и возможность переделать только их.</div>
+                    </div>
+                    <div class="mode-card" onclick="startFlashcardMode()">
+                        <div class="mode-icon">🃏</div>
+                        <div class="mode-title">Флешкарты</div>
+                        <div class="mode-desc">Карточка с концепцией — нажми, чтобы увидеть определение. Листай в любом порядке.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === ВЫБОР ТЕМ ДЛЯ КВИЗА === -->
+        <section id="quizSetup" class="screen">
+            <div class="container">
+                <div class="page-header">
+                    <button class="btn-back" onclick="goToQuizMode()">← Назад</button>
+                    <h2>Выбери темы</h2>
+                </div>
+                <div class="topics-checks" id="topicsChecks"></div>
+                <div class="setup-footer">
+                    <button class="btn btn-outline" onclick="toggleAll()">Выбрать / снять все</button>
+                    <button class="btn btn-primary" onclick="launchQuiz()">Начать квиз →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === КЛАССИЧЕСКИЙ КВИЗ === -->
+        <section id="classicQuiz" class="screen">
+            <div class="container">
+                <div class="quiz-topbar">
+                    <div class="quiz-progress-wrap">
+                        <div class="quiz-progress-bar"><div id="quizFill" class="quiz-progress-fill"></div></div>
+                        <span id="quizCounter" class="quiz-counter"></span>
+                    </div>
+                    <button class="btn-quit" onclick="confirmQuit()">✕</button>
+                </div>
+                <div id="quizBody" class="quiz-body"></div>
+            </div>
+        </section>
+
+        <!-- === РЕЖИМ ФЛЕШКАРТ === -->
+        <section id="flashcards" class="screen">
+            <div class="container centered">
+                <div class="fc-topbar">
+                    <button class="btn-back" onclick="goToQuizMode()">← Назад</button>
+                    <span id="fcCounter" class="fc-counter"></span>
+                </div>
+                <div class="fc-wrap">
+                    <div id="fc" class="fc" onclick="flipCard()">
+                        <div class="fc-inner">
+                            <div class="fc-front">
+                                <span class="fc-badge">Концепция</span>
+                                <div id="fcFront" class="fc-text"></div>
+                                <span class="fc-hint">нажми, чтобы увидеть определение</span>
+                            </div>
+                            <div class="fc-back">
+                                <span class="fc-badge fc-badge--back">Определение</span>
+                                <div id="fcBack" class="fc-text"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fc-nav">
+                    <button class="btn btn-outline" onclick="fcPrev()">← Предыдущая</button>
+                    <button class="btn btn-primary" onclick="fcNext()">Следующая →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === РЕЗУЛЬТАТЫ КВИЗА === -->
+        <section id="quizResults" class="screen">
+            <div class="container centered">
+                <div class="results-wrap">
+                    <div class="results-header">
+                        <div id="resultEmoji" class="result-emoji"></div>
+                        <h2>Результаты</h2>
+                    </div>
+                    <div class="result-score-row">
+                        <div class="result-big"><span id="resCorrect"></span><small> / <span id="resTotal"></span></small></div>
+                        <div id="resCircle" class="res-circle"><span id="resPct"></span></div>
+                    </div>
+
+                    <div id="resIncorrectBlock" class="res-incorrect-block">
+                        <h3>Ошибки:</h3>
+                        <div id="resIncorrectList"></div>
+                    </div>
+
+                    <div class="results-actions">
+                        <button id="btnRetake" class="btn btn-primary" onclick="retakeIncorrect()">🔄 Переделать ошибки</button>
+                        <button class="btn btn-outline" onclick="goToQuizMode()">Новый квиз</button>
+                        <button class="btn btn-ghost" onclick="goHome()">На главную</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /#app -->
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
