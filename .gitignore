@@ -1,0 +1,8 @@
+*.txt
+*.md
+*.docx
+*.jpg
+photo_*
+__pycache__/
+.DS_Store
+Thumbs.db

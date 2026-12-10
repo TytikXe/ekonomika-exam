@@ -507,6 +507,84 @@ ul { list-style: none; }
 }
 .results-actions .btn { justify-content: center; }
 
+/* ═══════════ TOPICS CHECKBOXES ═══════════ */
+.topics-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+.tc-item {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .8rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all .2s ease;
+}
+.tc-item:hover {
+    border-color: var(--purple);
+    background: rgba(139, 92, 246, .05);
+}
+.tc-item.checked {
+    background: rgba(139, 92, 246, .1);
+    border-color: var(--purple);
+}
+.tc-item input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    cursor: pointer;
+    accent-color: var(--purple);
+}
+.tc-item label {
+    flex: 1;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.setup-footer {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: center;
+}
+.setup-footer .btn {
+    flex: 1;
+    max-width: 200px;
+}
+
+/* ═══════════ EXPLANATION BLOCK ═══════════ */
+#qExplanation {
+    margin-top: 1.2rem;
+}
+.q-explanation {
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    animation: fadeUp .3s ease both;
+}
+.q-explanation strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: .4rem;
+}
+.q-explanation p {
+    font-size: .93rem;
+    line-height: 1.6;
+    margin: 0;
+}
+.q-explanation.correct {
+    background: #d1fae5;
+    border-left: 4px solid var(--green);
+    color: #065f46;
+}
+.q-explanation.wrong {
+    background: #fee2e2;
+    border-left: 4px solid var(--red);
+    color: #7f1d1d;
+}
+
 /* ═══════════ RESPONSIVE ═══════════ */
 @media (max-width: 600px) {
     .container { padding: 1.5rem 1rem 3rem; }

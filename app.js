@@ -5,12 +5,14 @@
 let state = {
     screen: 'home',
     selectedTopics: [],
+    selectedFcTopics: [],
     currentQuestion: 0,
     quiz: null,
     answers: [],
     incorrect: [],
     fcIndex: 0,
     fcFlipped: false,
+    activeFlashcards: [],
     attempts: []
 };
 
@@ -29,8 +31,65 @@ function goHome() { show('home'); }
 function goToTheory() { renderTopicsTheory(); show('theory'); }
 function goToQuizMode() { show('quizMode'); }
 function startClassicQuizSetup() { renderTopicsCheckboxes(); show('quizSetup'); }
-function startFlashcardMode() { state.fcIndex = 0; state.fcFlipped = false; renderFlashcard(); show('flashcards'); }
 function goToFlashcardsSelect() { startFlashcardMode(); }
+
+function startFlashcardMode() {
+    renderFcTopicsCheckboxes();
+    show('flashcardsSetup');
+}
+
+function renderFcTopicsCheckboxes() {
+    const container = document.getElementById('fcTopicsChecks');
+    container.innerHTML = '';
+    topicsData.topics.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'tc-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = `fct-${t.id}`;
+        cb.checked = state.selectedFcTopics.includes(t.id);
+        cb.onchange = (e) => {
+            if (e.target.checked) {
+                if (!state.selectedFcTopics.includes(t.id)) state.selectedFcTopics.push(t.id);
+            } else {
+                state.selectedFcTopics = state.selectedFcTopics.filter(id => id !== t.id);
+            }
+            item.classList.toggle('checked', cb.checked);
+        };
+        const label = document.createElement('label');
+        label.htmlFor = `fct-${t.id}`;
+        const count = (flashcardsData[t.id] || []).length;
+        label.textContent = `${t.icon} ${t.title} (${count} карт)`;
+        item.appendChild(cb);
+        item.appendChild(label);
+        item.classList.toggle('checked', cb.checked);
+        container.appendChild(item);
+    });
+}
+
+function toggleAllFc() {
+    const cbs = document.querySelectorAll('#fcTopicsChecks input[type="checkbox"]');
+    const allChecked = Array.from(cbs).every(cb => cb.checked);
+    cbs.forEach(cb => {
+        cb.checked = !allChecked;
+        cb.dispatchEvent(new Event('change'));
+    });
+}
+
+function launchFlashcards() {
+    if (state.selectedFcTopics.length === 0) {
+        alert('Выбери хотя бы одну тему!');
+        return;
+    }
+    state.activeFlashcards = [];
+    state.selectedFcTopics.forEach(id => {
+        if (flashcardsData[id]) state.activeFlashcards.push(...flashcardsData[id]);
+    });
+    state.fcIndex = 0;
+    state.fcFlipped = false;
+    renderFlashcard();
+    show('flashcards');
+}
 
 // ═══════════════════════════════════════════════════════════════════
 // ТЕОРИЯ
@@ -271,6 +330,7 @@ function renderQuestion() {
     body.innerHTML = `
         <div class="q-text">${q.question}</div>
         <div class="q-options" id="opts"></div>
+        <div id="qExplanation"></div>
     `;
     
     const opts = document.getElementById('opts');
@@ -310,11 +370,22 @@ function selectAns(idx, q) {
             else if (i === idx && !isCorrect) o.classList.add('wrong');
         });
         
+        // Показываем объяснение
+        const explanationDiv = document.getElementById('qExplanation');
+        if (explanationDiv && q.explanation) {
+            explanationDiv.innerHTML = `
+                <div class="q-explanation ${isCorrect ? 'correct' : 'wrong'}">
+                    <strong>${isCorrect ? '✓ Правильно!' : '✗ Неправильно'}</strong>
+                    <p>${q.explanation}</p>
+                </div>
+            `;
+        }
+        
         setTimeout(() => {
             state.currentQuestion++;
             selectedIdx = null;
             renderQuestion();
-        }, 1200);
+        }, 2500);
     }, 300);
 }
 
@@ -381,8 +452,8 @@ function retakeIncorrect() {
 // ═══════════════════════════════════════════════════════════════════
 
 function renderFlashcard() {
-    const c = flashcards[state.fcIndex];
-    document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${flashcards.length}`;
+    const c = state.activeFlashcards[state.fcIndex];
+    document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${state.activeFlashcards.length}`;
     document.getElementById('fcFront').textContent = c.concept;
     document.getElementById('fcBack').textContent = c.definition;
     
@@ -397,12 +468,12 @@ function flipCard() {
 }
 
 function fcNext() {
-    state.fcIndex = (state.fcIndex + 1) % flashcards.length;
+    state.fcIndex = (state.fcIndex + 1) % state.activeFlashcards.length;
     renderFlashcard();
 }
 
 function fcPrev() {
-    state.fcIndex = (state.fcIndex - 1 + flashcards.length) % flashcards.length;
+    state.fcIndex = (state.fcIndex - 1 + state.activeFlashcards.length) % state.activeFlashcards.length;
     renderFlashcard();
 }
 
