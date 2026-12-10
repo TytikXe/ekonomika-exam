@@ -548,12 +548,6 @@ function fcNext() {
     renderFlashcard();
 }
 
-function fcPrev() {
-    if (!state.fcQueue.length) return;
-    state.fcIndex = (state.fcIndex - 1 + state.fcQueue.length) % state.fcQueue.length;
-    renderFlashcard();
-}
-
 // «Непонятно»: включаем режим частой выдачи и подкидываем карточку снова в ближайшее время
 function markDontUnderstand(e) {
     if (e) e.stopPropagation();
