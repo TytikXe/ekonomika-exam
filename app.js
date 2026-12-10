@@ -487,8 +487,6 @@ function updateStats() {
         const best = Math.max(...state.attempts.map(a => a.pct));
         document.getElementById('statBest').textContent = best + '%';
     }
-    const known = Math.min(state.selectedTopics.length * 2, 50);
-    document.getElementById('statCards').textContent = known + ' / 50';
 }
 
 // ═══════════════════════════════════════════════════════════════════
