@@ -168,6 +168,24 @@
             </div>
         </section>
 
+        <!-- === ИТОГИ ФЛЕШКАРТ === -->
+        <section id="fcResults" class="screen">
+            <div class="container centered">
+                <div class="results-wrap">
+                    <div class="results-header">
+                        <div class="result-emoji">🗂️</div>
+                        <h2>Колода пройдена</h2>
+                    </div>
+                    <p style="text-align:center;color:var(--grey-500);margin-bottom:1.2rem;" id="fcDoneStats"></p>
+                    <div class="results-actions">
+                        <button id="fcReviewMarked" class="btn btn-primary" onclick="reviewMarkedFc()">↻ Повторить помеченные</button>
+                        <button class="btn btn-outline" onclick="restartAllFc()">Пройти все заново</button>
+                        <button class="btn btn-ghost" onclick="goHome()">На главную</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- === РЕЗУЛЬТАТЫ КВИЗА === -->
         <section id="quizResults" class="screen">
             <div class="container centered">

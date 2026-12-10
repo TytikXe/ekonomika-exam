@@ -14,6 +14,7 @@ let state = {
     fcFlipped: false,
     fcQueue: [],
     fcLearning: new Set(),
+    fcMarked: [],
     activeFlashcards: [],
     attempts: []
 };
@@ -539,7 +540,11 @@ function flipCard() {
 
 function fcNext() {
     if (!state.fcQueue.length) return;
-    state.fcIndex = (state.fcIndex + 1) % state.fcQueue.length;
+    if (state.fcIndex >= state.fcQueue.length - 1) {
+        fcFinish();
+        return;
+    }
+    state.fcIndex++;
     renderFlashcard();
 }
 
@@ -583,6 +588,49 @@ function disableLearning(e) {
         if (fcKey(state.fcQueue[i]) === key) state.fcQueue.splice(i, 1);
     }
     renderFlashcard();
+}
+
+// Конец колоды: показываем выбор — повторить только помеченные
+function fcFinish() {
+    const uniq = new Map();
+    state.fcQueue.forEach(c => {
+        const k = fcKey(c);
+        if (state.fcLearning.has(k) && !uniq.has(k)) uniq.set(k, c);
+    });
+    state.fcMarked = Array.from(uniq.values());
+
+    document.getElementById('fcDoneStats').textContent = state.fcMarked.length
+        ? `Помечено как «непонятно»: ${state.fcMarked.length}. Можно пройти только их.`
+        : 'Все карточки отмечены как понятные.';
+
+    const btn = document.getElementById('fcReviewMarked');
+    btn.style.display = state.fcMarked.length ? 'inline-flex' : 'none';
+    btn.textContent = `↻ Повторить помеченные (${state.fcMarked.length})`;
+
+    show('fcResults');
+}
+
+// Проход только по помеченным карточкам
+function reviewMarkedFc() {
+    if (!state.fcMarked || !state.fcMarked.length) return;
+    state.fcQueue = shuffle(state.fcMarked).map(c => ({ concept: c.concept, definition: c.definition }));
+    state.fcIndex = 0;
+    state.fcFlipped = false;
+    renderFlashcard();
+    show('flashcards');
+}
+
+// Пройти всю колоду заново
+function restartAllFc() {
+    let pool = [];
+    state.selectedFcTopics.forEach(id => {
+        if (flashcardsData[id]) pool = pool.concat(flashcardsData[id]);
+    });
+    state.fcQueue = shuffle(pool).map(c => ({ concept: c.concept, definition: c.definition }));
+    state.fcIndex = 0;
+    state.fcFlipped = false;
+    renderFlashcard();
+    show('flashcards');
 }
 
 // ═══════════════════════════════════════════════════════════════════
