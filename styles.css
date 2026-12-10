@@ -233,8 +233,18 @@ ul { list-style: none; }
     border-bottom: 1px solid var(--grey-200);
 }
 .t-section:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.t-topic-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--purple);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--purple-muted);
+}
+.t-topic-icon { margin-right: 0.5rem; }
 .t-section h3 { font-size: 1.3rem; color: var(--purple); margin-bottom: .8rem; }
 .t-section p  { color: var(--grey-700); margin-bottom: .6rem; line-height: 1.8; }
+.t-definitions { margin: 1rem 0; }
 .t-def {
     background: var(--white);
     border-left: 4px solid var(--purple);
@@ -245,6 +255,16 @@ ul { list-style: none; }
     color: var(--grey-900);
 }
 .t-def strong { color: var(--purple); }
+.t-formulas { margin: 1rem 0; }
+.t-formula {
+    background: var(--purple-muted);
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    margin: 0.8rem 0;
+    font-family: 'Courier New', monospace;
+    color: var(--black);
+    text-align: center;
+}
 .t-list { margin: .6rem 0 .6rem 1rem; }
 .t-list li { color: var(--grey-700); padding: .2rem 0; }
 

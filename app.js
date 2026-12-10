@@ -117,34 +117,77 @@ function showTheory(id) {
     const body = document.getElementById('theoryBody');
     body.innerHTML = '';
     
-    topic.sections.forEach(section => {
+    // Заголовок темы
+    const topicTitle = document.createElement('div');
+    topicTitle.className = 't-topic-title';
+    topicTitle.innerHTML = `<span class="t-topic-icon">${topic.icon}</span> ${topic.title}`;
+    body.appendChild(topicTitle);
+    
+    topic.sections.forEach((section, sIdx) => {
         const div = document.createElement('div');
         div.className = 't-section';
         
         let html = `<h3>${section.title}</h3>`;
-        html += `<p>${section.content}</p>`;
         
-        if (section.subsections && section.subsections.length) {
-            html += '<ul class="t-list">';
-            section.subsections.forEach(sub => {
-                html += `<li>• ${sub}</li>`;
+        // Основной текст — поддержка переносов строк
+        if (section.content) {
+            const paragraphs = section.content.split('\n').filter(p => p.trim());
+            paragraphs.forEach(p => {
+                html += `<p>${p.trim()}</p>`;
             });
-            html += '</ul>';
         }
         
-        // Графики для определенных тем
-        if (id === 6 && topic.sections.indexOf(section) === 2) {
-            html += renderGraphElasticity();
+        // Определения (если subsection содержит " — " или ": ")
+        if (section.definitions && section.definitions.length) {
+            html += '<div class="t-definitions">';
+            section.definitions.forEach(def => {
+                const parts = def.split(' — ');
+                if (parts.length >= 2) {
+                    html += `<div class="t-def"><strong>${parts[0]}</strong> — ${parts.slice(1).join(' — ')}</div>`;
+                } else {
+                    html += `<div class="t-def">${def}</div>`;
+                }
+            });
+            html += '</div>';
         }
-        if (id === 8 && topic.sections.indexOf(section) === 1) {
-            html += renderGraphSupply();
+        
+        // Список пунктов
+        if (section.subsections && section.subsections.length) {
+            const hasDefs = section.subsections.some(s => s.includes(' — '));
+            if (hasDefs) {
+                html += '<div class="t-definitions">';
+                section.subsections.forEach(sub => {
+                    const parts = sub.split(' — ');
+                    if (parts.length >= 2) {
+                        html += `<div class="t-def"><strong>${parts[0]}</strong> — ${parts.slice(1).join(' — ')}</div>`;
+                    } else {
+                        html += `<div class="t-def">${sub}</div>`;
+                    }
+                });
+                html += '</div>';
+            } else {
+                html += '<ul class="t-list">';
+                section.subsections.forEach(sub => {
+                    html += `<li>${sub}</li>`;
+                });
+                html += '</ul>';
+            }
         }
-        if (id === 11 && topic.sections.indexOf(section) === 0) {
-            html += renderGraphPPV();
+        
+        // Формулы
+        if (section.formulas && section.formulas.length) {
+            html += '<div class="t-formulas">';
+            section.formulas.forEach(f => {
+                html += `<div class="t-formula">${f}</div>`;
+            });
+            html += '</div>';
         }
-        if (id === 12 && topic.sections.indexOf(section) === 2) {
-            html += renderGraphEquilibrium();
-        }
+        
+        // Графики для определённых тем
+        if (id === 7 && sIdx === 0) html += renderGraphElasticity();
+        if (id === 7 && sIdx === 2) html += renderGraphSupply();
+        if (id === 1 && sIdx === 4) html += renderGraphPPV();
+        if (id === 6 && sIdx === 3) html += renderGraphEquilibrium();
         
         div.innerHTML = html;
         body.appendChild(div);
