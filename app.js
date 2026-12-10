@@ -12,6 +12,8 @@ let state = {
     incorrect: [],
     fcIndex: 0,
     fcFlipped: false,
+    fcQueue: [],
+    fcLearning: new Set(),
     activeFlashcards: [],
     attempts: []
 };
@@ -81,12 +83,17 @@ function launchFlashcards() {
         alert('Выбери хотя бы одну тему!');
         return;
     }
-    state.activeFlashcards = [];
+    // Собираем карточки выбранных тем и перемешиваем — полный рандом внутри категории
+    let pool = [];
     state.selectedFcTopics.forEach(id => {
-        if (flashcardsData[id]) state.activeFlashcards.push(...flashcardsData[id]);
+        if (flashcardsData[id]) pool = pool.concat(flashcardsData[id]);
     });
+    pool = shuffle(pool).map(c => ({ concept: c.concept, definition: c.definition }));
+
+    state.fcQueue = pool;
     state.fcIndex = 0;
     state.fcFlipped = false;
+    state.fcLearning = new Set();
     renderFlashcard();
     show('flashcards');
 }
@@ -491,18 +498,38 @@ function retakeIncorrect() {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// ФЛЕШКАРТЫ
+// ФЛЕШКАРТЫ (рандом + режим частой выдачи «непонятных»)
 // ═══════════════════════════════════════════════════════════════════
 
+function fcKey(card) {
+    return card.concept + '||' + card.definition;
+}
+
 function renderFlashcard() {
-    const c = state.activeFlashcards[state.fcIndex];
-    document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${state.activeFlashcards.length}`;
+    if (!state.fcQueue.length) return;
+    const c = state.fcQueue[state.fcIndex];
+    const key = fcKey(c);
+    const inLearning = state.fcLearning.has(key);
+
+    document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${state.fcQueue.length}`;
     document.getElementById('fcFront').textContent = c.concept;
     document.getElementById('fcBack').textContent = c.definition;
-    
+
     const fc = document.getElementById('fc');
     fc.classList.remove('flipped');
     state.fcFlipped = false;
+
+    // Кнопка «откл.» — только для карточек в режиме частой выдачи
+    const disableBtn = document.getElementById('fcDisable');
+    disableBtn.style.display = inLearning ? 'inline-flex' : 'none';
+
+    // «Непонятно» скрывается при повторном показе: режим уже включён
+    const dontBtn = document.getElementById('fcDontUnderstand');
+    dontBtn.style.display = inLearning ? 'none' : 'inline-flex';
+
+    // «Понятно» для таких карточек работает нейтрально — просто листает дальше
+    const okBtn = document.getElementById('fcUnderstand');
+    okBtn.classList.toggle('neutral', inLearning);
 }
 
 function flipCard() {
@@ -511,12 +538,50 @@ function flipCard() {
 }
 
 function fcNext() {
-    state.fcIndex = (state.fcIndex + 1) % state.activeFlashcards.length;
+    if (!state.fcQueue.length) return;
+    state.fcIndex = (state.fcIndex + 1) % state.fcQueue.length;
     renderFlashcard();
 }
 
 function fcPrev() {
-    state.fcIndex = (state.fcIndex - 1 + state.activeFlashcards.length) % state.activeFlashcards.length;
+    if (!state.fcQueue.length) return;
+    state.fcIndex = (state.fcIndex - 1 + state.fcQueue.length) % state.fcQueue.length;
+    renderFlashcard();
+}
+
+// «Непонятно»: включаем режим частой выдачи и подкидываем карточку снова в ближайшее время
+function markDontUnderstand(e) {
+    if (e) e.stopPropagation();
+    const c = state.fcQueue[state.fcIndex];
+    if (!c) return;
+    const key = fcKey(c);
+    state.fcLearning.add(key);
+
+    // Возвращаем копию карточки через 2–3 позиции вперёд
+    const insertAt = Math.min(state.fcIndex + 3, state.fcQueue.length);
+    state.fcQueue.splice(insertAt, 0, { concept: c.concept, definition: c.definition });
+
+    fcNext();
+}
+
+// «Понятно»: нейтрально — карточка не меняет свой статус, просто листаем
+function markUnderstand(e) {
+    if (e) e.stopPropagation();
+    fcNext();
+}
+
+// «Откл.»: выключаем режим частой выдачи и убираем лишние копии карточки из очереди
+function disableLearning(e) {
+    if (e) e.stopPropagation();
+    const c = state.fcQueue[state.fcIndex];
+    if (!c) return;
+    const key = fcKey(c);
+    state.fcLearning.delete(key);
+
+    // Удаляем дубликаты этой карточки, стоящие впереди (кроме текущей)
+    for (let i = state.fcQueue.length - 1; i > state.fcIndex; i--) {
+        if (fcKey(state.fcQueue[i]) === key) state.fcQueue.splice(i, 1);
+    }
     renderFlashcard();
 }
 

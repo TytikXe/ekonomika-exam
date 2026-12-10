@@ -382,7 +382,55 @@ ul { list-style: none; }
     margin-bottom: 1.5rem;
 }
 .fc-counter { font-size: .9rem; font-weight: 700; color: var(--grey-500); }
-.fc-wrap { width: 100%; max-width: 480px; perspective: 1200px; }
+.fc-wrap { width: 100%; max-width: 480px; perspective: 1200px; position: relative; }
+.fc-disable {
+    position: absolute;
+    top: -14px; right: -10px;
+    z-index: 5;
+    display: none;
+    padding: .35rem .7rem;
+    border: 1px solid var(--grey-200);
+    border-radius: 100px;
+    background: var(--white);
+    color: var(--grey-700);
+    font-size: .75rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all var(--transition);
+}
+.fc-disable:hover { background: var(--red); color: var(--white); border-color: var(--red); }
+.fc-judge {
+    display: flex;
+    gap: .8rem;
+    margin-top: 1.2rem;
+    width: 100%;
+    max-width: 480px;
+    justify-content: center;
+}
+.fc-judge-btn {
+    flex: 1;
+    padding: .8rem 1rem;
+    border-radius: var(--radius-md);
+    border: 2px solid transparent;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+.fc-judge-btn--ok {
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #a7f3d0;
+}
+.fc-judge-btn--ok:hover { background: var(--green); color: var(--white); border-color: var(--green); }
+.fc-judge-btn--bad {
+    background: #fee2e2;
+    color: #7f1d1d;
+    border-color: #fecaca;
+}
+.fc-judge-btn--bad:hover { background: var(--red); color: var(--white); border-color: var(--red); }
+.fc-judge-btn.neutral { opacity: .55; }
 .fc {
     width: 100%; height: 300px;
     cursor: pointer;

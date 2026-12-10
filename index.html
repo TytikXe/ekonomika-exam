@@ -142,6 +142,7 @@
                     <span id="fcCounter" class="fc-counter"></span>
                 </div>
                 <div class="fc-wrap">
+                    <button id="fcDisable" class="fc-disable" onclick="disableLearning(event)" title="Отключить частую выдачу">откл.</button>
                     <div id="fc" class="fc" onclick="flipCard()">
                         <div class="fc-inner">
                             <div class="fc-front">
@@ -155,6 +156,10 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="fc-judge">
+                    <button id="fcUnderstand" class="fc-judge-btn fc-judge-btn--ok" onclick="markUnderstand(event)">Понятно</button>
+                    <button id="fcDontUnderstand" class="fc-judge-btn fc-judge-btn--bad" onclick="markDontUnderstand(event)">Непонятно</button>
                 </div>
                 <div class="fc-nav">
                     <button class="btn btn-outline" onclick="fcPrev()">← Предыдущая</button>
